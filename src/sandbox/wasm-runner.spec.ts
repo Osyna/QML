@@ -12,23 +12,38 @@ describe('isolation command', () => {
       timeout: 10000,
     });
 
+  // Node < 25 has no network permission; the empty network namespace refuses the connection instead.
+  const network = /ERR_ACCESS_DENIED|ECONNREFUSED|ENETUNREACH/;
   it.each([
-    ['filesystem read', "require('node:fs').readFileSync('/usr/lib/libc.so.6')"],
-    ['filesystem write', "require('node:fs').writeFileSync('/tmp/escape', 'x')"],
+    [
+      'filesystem read',
+      "require('node:fs').readFileSync('/usr/lib/libc.so.6')",
+      /ERR_ACCESS_DENIED/,
+    ],
+    [
+      'filesystem write',
+      "require('node:fs').writeFileSync('/tmp/escape', 'x')",
+      /ERR_ACCESS_DENIED/,
+    ],
     [
       'network socket',
       "await new Promise((resolve, reject) => { const socket = require('node:net').connect(80, '127.0.0.1'); socket.once('error', reject); socket.once('connect', resolve); })",
+      network,
     ],
-    ['fetch', "await fetch('http://127.0.0.1:80')"],
-    ['child process', "require('node:child_process').spawn('/usr/bin/nice')"],
-    ['worker', "new (require('node:worker_threads').Worker)('0', {eval:true})"],
-  ])('denies %s independently of the interpreter', (_name, operation) => {
+    ['fetch', "await fetch('http://127.0.0.1:80')", network],
+    ['child process', "require('node:child_process').spawn('/usr/bin/nice')", /ERR_ACCESS_DENIED/],
+    [
+      'worker',
+      "new (require('node:worker_threads').Worker)('0', {eval:true})",
+      /ERR_ACCESS_DENIED/,
+    ],
+  ])('denies %s independently of the interpreter', (_name, operation, denied) => {
     const result = raw(`(async () => {
       try { ${operation}; console.log('allowed'); }
       catch (error) { console.log(error.code || error.cause?.code || error.name); }
     })()`);
     expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/ERR_ACCESS_DENIED/);
+    expect(result.stdout).toMatch(denied);
   });
 
   it('rejects WebAssembly allocation beyond the address space limit', () => {

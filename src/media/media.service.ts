@@ -364,7 +364,7 @@ export class MediaService implements OnModuleDestroy {
   }
 
   private scheduleCleanup(): void {
-    const timer = setTimeout(() => void this.cleanup(), 61000);
+    const timer = setTimeout(() => void this.cleanup().catch(() => undefined), 61000);
     timer.unref();
   }
 
