@@ -234,7 +234,9 @@ class QmlPlayer extends HTMLElement {
       return Object.entries(value)
         .map(([key, item]) => `${key} → ${this.formatAnswer(item, question)}`)
         .join(', ');
-    const option = question?.options?.find((item: any) => String(item.id) === String(value));
+    const option = [...(question?.options ?? []), ...(question?.items ?? [])].find(
+      (item: any) => String(item.id) === String(value),
+    );
     return option?.text ?? String(value ?? '');
   }
   connectedCallback() {
