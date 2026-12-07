@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readlinkSync, rmSync } from 'node:fs';
 import { CodeRunner } from '../core/question-types/handler';
 
 const MAX_OUTPUT = 65536;
@@ -98,15 +98,16 @@ export function isolationCommand(script: string, memoryMb: number, timeoutMs: nu
     '--die-with-parent',
     '--new-session',
     '--clearenv',
-    '--ro-bind',
-    '/usr/lib',
-    '/usr/lib',
-    '--symlink',
-    'usr/lib',
-    '/lib',
-    '--symlink',
-    'usr/lib',
-    '/lib64',
+    // Mirror the host's loader layout: merged-/usr symlinks (Arch, Debian) or real dirs (Alpine).
+    ...['/usr/lib', '/usr/lib64', '/usr/lib32', '/lib', '/lib64', '/lib32'].flatMap((path) => {
+      try {
+        return lstatSync(path).isSymbolicLink()
+          ? ['--symlink', readlinkSync(path), path]
+          : ['--ro-bind', path, path];
+      } catch {
+        return [];
+      }
+    }),
     '--ro-bind',
     node,
     node,

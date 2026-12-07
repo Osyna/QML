@@ -15,8 +15,8 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - name: Allow bubblewrap sandbox (Ubuntu 24.04 blocks unprivileged user namespaces)
-        run: sudo apt-get install -y bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install sandbox and QTI schema tools; allow user namespaces (blocked on Ubuntu 24.04)
+        run: sudo apt-get install -y bubblewrap libxml2-utils && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm test -- --runInBand
       - run: npm run build && npm run build:core && npm run build:sdk
       - run: cp public/player/qml-player.js packages/player/qml-player.js

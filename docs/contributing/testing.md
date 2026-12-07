@@ -20,7 +20,7 @@ DB_USERNAME=qml DB_PASSWORD=qml DB_DATABASE=qml_test DB_DROP_SCHEMA=true \
 npm run test:e2e -- --runInBand
 ```
 
-The contract suite requires Docker with Compose, image/network access, Chromium, and `xmllint` (`libxml2-utils` in CI). It starts Ralph, Ollama and Moodle, and Judge0 when its privileged cgroup probe succeeds. Judge0 tests are conditional on that probe. Service startup and model downloads can take time; the suite uses its own Compose project.
+Unit tests need `bwrap` with working unprivileged user namespaces (the sandbox tests) and `xmllint` (QTI schema validation); CI installs `bubblewrap` and `libxml2-utils` and sets `kernel.apparmor_restrict_unprivileged_userns=0`. The contract suite requires Docker with Compose, image/network access, Chromium, and `xmllint` (`libxml2-utils` in CI). It starts Ralph, Ollama and Moodle, and Judge0 when its privileged cgroup probe succeeds. Judge0 tests are conditional on that probe. Service startup and model downloads can take time; the suite uses its own Compose project.
 
 The studio and player accessibility e2e tests launch Chromium using `CHROME_PATH`, defaulting to `/usr/bin/chromium`. Build the browser bundles before testing them.
 
