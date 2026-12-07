@@ -22,7 +22,7 @@ Run these from the repository root with `npm run <name>`; `npm test` is shorthan
 | `test:watch` | Run Jest in watch mode. |
 | `test:cov` | Run Jest with coverage. |
 | `test:debug` | Run Jest serially under the Node inspector. |
-| `test:e2e` | Run the end-to-end Jest configuration. |
+| `test:e2e` | Build the player and studio bundles (`pretest:e2e`), then run the end-to-end Jest configuration. |
 | `test:load` | Run the local load and webhook recovery test. |
 | `test:contract` | Run the external-service contract suite serially. |
 | `docs:dev` | Start the VitePress development server. |

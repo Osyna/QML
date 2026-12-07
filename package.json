@@ -23,6 +23,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "pretest:e2e": "npm run build:player && npm run build:studio",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:load": "ts-node --transpile-only scripts/load-test.ts",
     "test:contract": "jest --config test/jest-contract.json --runInBand",
