@@ -1,28 +1,35 @@
-import { IsNumber, IsArray, ValidateNested, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 export class AnswerSubmission {
-  @IsNumber()
+  @IsInt()
   questionId: number;
 
-  @IsString()
-  userAnswer: string;
+  @IsOptional()
+  userAnswer?: unknown;
 
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
+  @IsInt({ each: true })
   usedHints?: number[];
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   timeSpent?: number;
 }
 
 export class BatchSubmitAnswersDto {
-  @IsNumber()
-  sessionId: number;
-
   @IsArray()
+  @ArrayMaxSize(1000)
   @ValidateNested({ each: true })
   @Type(() => AnswerSubmission)
   answers: AnswerSubmission[];

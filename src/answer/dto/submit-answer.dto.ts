@@ -1,26 +1,29 @@
-import { IsNumber, IsString, IsOptional, IsArray } from 'class-validator';
+import { IsArray, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
+/** Stand-alone grading of one question, outside any session. */
 export class SubmitAnswerDto {
-  @IsNumber()
+  @IsInt()
   questionId: number;
 
   @IsOptional()
-  @IsNumber()
+  @IsInt()
   questionnaireId?: number;
 
   @IsOptional()
   @IsString()
   userId?: string;
 
-  @IsString()
-  userAnswer: string;
+  /** Any JSON value; its shape depends on the question type (see GET /question-types). */
+  @IsOptional()
+  userAnswer?: unknown;
 
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
+  @IsInt({ each: true })
   usedHints?: number[];
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   timeSpent?: number;
 }

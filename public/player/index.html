@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questionnaire</title>
+</head>
+
+<body>
+  <qml-player></qml-player>
+  <script type="module">
+    const player = document.querySelector('qml-player');
+    const params = new URLSearchParams(location.search);
+    for (const name of ['api', 'questionnaire', 'session', 'token', 'locale', 'user-token', 'document', 'metadata', 'theme']) {
+      if (params.has(name)) player.setAttribute(name, params.get(name));
+    }
+    player.addEventListener('qml-complete', event => window.parent.postMessage({type: 'qml-complete', results: event.detail}, '*'));
+    await import('./qml-player.js');
+  </script>
+</body>
+
+</html>

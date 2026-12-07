@@ -1,34 +1,44 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { GradeResult, Outcome } from '../../core';
+import { TenantScoped } from '../../common/tenant-scoped';
 
-export interface ValidationResult {
-  isCorrect: boolean;
-  score: number;
-  maxScore: number;
-  percentage: number;
-  feedback?: string;
-  usedHints?: number[];
-  hintCost?: number;
-}
-
+/** Log of every graded response (sessions, retries and stand-alone checks). */
 @Entity()
-export class Answer {
+@Index(['tenantId', 'questionnaireId', 'questionId'])
+@Index(['tenantId', 'outcome'])
+export class Answer extends TenantScoped {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Index()
   @Column()
   questionId: number;
 
+  @Index()
   @Column({ nullable: true })
   questionnaireId?: number;
 
+  @Index()
+  @Column({ nullable: true })
+  sessionId?: number;
+
+  @Index()
   @Column({ nullable: true })
   userId?: string;
 
-  @Column({ type: 'text' })
-  userAnswer: string;
+  /** Normalised response: string, number, option ids, mapping, points... */
+  @Column({ type: 'json', nullable: true })
+  userAnswer: unknown;
 
   @Column({ type: 'json', nullable: true })
-  validationResult?: ValidationResult;
+  validationResult?: GradeResult;
+
+  /** Denormalised for review queues (`outcome=pending`) and analytics. */
+  @Column({ type: 'varchar', nullable: true })
+  outcome?: Outcome;
+
+  @Column({ type: 'real', nullable: true })
+  score?: number;
 
   @Column({ type: 'json', nullable: true })
   usedHints?: number[];
@@ -36,6 +46,7 @@ export class Answer {
   @Column({ type: 'real', nullable: true })
   timeSpent?: number;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @Index()
+  @CreateDateColumn()
   submittedAt: Date;
 }

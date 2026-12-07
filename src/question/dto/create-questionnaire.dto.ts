@@ -5,13 +5,30 @@ import {
   IsNumber,
   IsEnum,
   IsBoolean,
-  IsObject,
   Min,
   Max,
+  IsIn,
+  IsInt,
+  IsDate,
+  ValidateNested,
+  Matches,
+  ArrayMaxSize,
 } from 'class-validator';
-import { QuestionnaireType } from '../../common/enums/questionnaire-type.enum';
-import { Difficulty } from '../../common/enums/difficulty.enum';
-import { PathNode } from '../entities/questionnaire.entity';
+import { Type } from 'class-transformer';
+import { Difficulty, PathNode, QuestionnaireType } from '../../core';
+import { AttemptScoring, QuestionnaireStatus } from '../entities/questionnaire.entity';
+
+class QuotaDto {
+  @IsString() @Matches(/^[A-Za-z_][A-Za-z0-9_]*$/) name: string;
+  @IsOptional() @IsString() when?: string;
+  @IsInt() @Min(1) limit: number;
+}
+
+class ProctoringDto {
+  @IsOptional() @IsBoolean() recordEvents?: boolean;
+  @IsOptional() @IsBoolean() lockDevice?: boolean;
+  @IsOptional() @IsBoolean() lockIp?: boolean;
+}
 
 export class CreateQuestionnaireDto {
   @IsString()
@@ -126,4 +143,46 @@ export class CreateQuestionnaireDto {
   @IsOptional()
   @IsBoolean()
   showPassPoints?: boolean;
+
+  /** draft: staff only; published: open to respondents; archived: closed. */
+  @IsOptional()
+  @IsIn(['draft', 'published', 'archived'])
+  status?: QuestionnaireStatus;
+
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  opensAt?: Date;
+
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  closesAt?: Date;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxAttempts?: number;
+
+  /** Seconds between two attempts of the same user. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  retakeDelay?: number;
+
+  @IsOptional()
+  @IsIn(['best', 'last', 'average'])
+  attemptScoring?: AttemptScoring;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => QuotaDto)
+  quotas?: QuotaDto[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ProctoringDto)
+  proctoring?: ProctoringDto;
 }

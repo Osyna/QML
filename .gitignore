@@ -1,6 +1,13 @@
 # compiled output
 /dist
+/dist-core
+/sdk/typescript/dist
+/sdk/typescript/node_modules
+/public/player/qml-player.js
+/public/studio/studio.js
 /node_modules
+/docs/.vitepress/cache
+/docs/.vitepress/dist
 
 # Logs
 logs
@@ -37,8 +44,13 @@ lerna-debug.log*
 # Database
 /database/*.db
 /database/*.db-*
+# Uploaded files (MEDIA_DRIVER=local, default MEDIA_DIR)
+/media
 
 # Environment
 .env
 .env.local
 .env.*.local
+
+# Downloaded test fixtures (licenses forbid redistribution)
+/test/.cache

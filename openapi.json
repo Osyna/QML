@@ -1,0 +1,3663 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "AppController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/question-types": {
+      "get": {
+        "operationId": "AppController_questionTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/tenants": {
+      "get": {
+        "operationId": "TenantController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      },
+      "post": {
+        "operationId": "TenantController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/tenants/{id}": {
+      "patch": {
+        "operationId": "TenantController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/tenants/{id}/webhook-secret/rotate": {
+      "post": {
+        "operationId": "TenantController_rotateTenantSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/tenant/webhook-secret/rotate": {
+      "post": {
+        "operationId": "TenantController_rotateOwnSecret",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/keys": {
+      "get": {
+        "operationId": "TenantController_keys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      },
+      "post": {
+        "operationId": "TenantController_createKey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKeyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/keys/{id}": {
+      "delete": {
+        "operationId": "TenantController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/outbox": {
+      "get": {
+        "operationId": "OutboxController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "delivered",
+                "dead"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "outbox"
+        ]
+      }
+    },
+    "/outbox/{id}/retry": {
+      "post": {
+        "operationId": "OutboxController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "outbox"
+        ]
+      }
+    },
+    "/questions": {
+      "post": {
+        "operationId": "QuestionController_create",
+        "parameters": [
+          {
+            "name": "allowDuplicate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "QuestionController_findAll",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "difficulty",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "very-easy",
+                "easy",
+                "medium",
+                "hard",
+                "very-hard"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "draft",
+                "in-review",
+                "approved",
+                "retired"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/{id}": {
+      "get": {
+        "operationId": "QuestionController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "QuestionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "allowDuplicate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "QuestionController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/{id}/duplicates": {
+      "get": {
+        "operationId": "QuestionController_duplicates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/{id}/history": {
+      "get": {
+        "operationId": "QuestionController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/{id}/stats": {
+      "get": {
+        "operationId": "QuestionController_stats",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/{id}/status": {
+      "post": {
+        "operationId": "QuestionController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/question-pools": {
+      "post": {
+        "operationId": "QuestionPoolController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionPoolDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "QuestionPoolController_findAll",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/question-pools/{id}": {
+      "get": {
+        "operationId": "QuestionPoolController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "QuestionPoolController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionPoolDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "QuestionPoolController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/question-pools/{id}/calibrate": {
+      "post": {
+        "operationId": "QuestionPoolController_calibrate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/question-pools/{id}/questions": {
+      "post": {
+        "operationId": "QuestionPoolController_addQuestions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "QuestionPoolController_removeQuestions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questionnaires": {
+      "post": {
+        "operationId": "QuestionnaireController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionnaireDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      },
+      "get": {
+        "operationId": "QuestionnaireController_findAll",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/validate": {
+      "post": {
+        "operationId": "QuestionnaireController_validate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionnaireDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/import": {
+      "post": {
+        "operationId": "QuestionnaireController_import",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "qml",
+                "gift",
+                "csv",
+                "qti"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/{id}": {
+      "get": {
+        "operationId": "QuestionnaireController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      },
+      "patch": {
+        "operationId": "QuestionnaireController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionnaireDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      },
+      "delete": {
+        "operationId": "QuestionnaireController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/{id}/export": {
+      "get": {
+        "operationId": "QuestionnaireController_export",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "qml",
+                "gift",
+                "csv",
+                "qti"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/{id}/publish": {
+      "post": {
+        "operationId": "QuestionnaireController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/{id}/versions": {
+      "get": {
+        "operationId": "QuestionnaireController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/questionnaires/{id}/versions/{version}": {
+      "get": {
+        "operationId": "QuestionnaireController_version",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "questionnaires"
+        ]
+      }
+    },
+    "/answers": {
+      "post": {
+        "operationId": "AnswerController_submitAnswer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "answers"
+        ]
+      },
+      "get": {
+        "operationId": "AnswerController_findAll",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "questionnaireId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sessionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "outcome",
+            "required": false,
+            "in": "query",
+            "description": "`outcome=pending` is the manual review queue.",
+            "schema": {
+              "enum": [
+                "correct",
+                "incorrect",
+                "partial",
+                "recorded",
+                "pending",
+                "timeout",
+                "skipped"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/answers/{id}": {
+      "get": {
+        "operationId": "AnswerController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/answers/{id}/review": {
+      "patch": {
+        "operationId": "AnswerController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/sessions": {
+      "post": {
+        "operationId": "QuestionnaireSessionController_start",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      },
+      "get": {
+        "operationId": "QuestionnaireSessionController_list",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionnaireId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "active",
+                "completed",
+                "expired"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}": {
+      "get": {
+        "operationId": "QuestionnaireSessionController_get",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/answer": {
+      "post": {
+        "operationId": "QuestionnaireSessionController_answer",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/draft": {
+      "put": {
+        "operationId": "QuestionnaireSessionController_draft",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/hint": {
+      "post": {
+        "operationId": "QuestionnaireSessionController_hint",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/submit": {
+      "post": {
+        "operationId": "QuestionnaireSessionController_submit",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchSubmitAnswersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/results": {
+      "get": {
+        "operationId": "QuestionnaireSessionController_results",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/events": {
+      "post": {
+        "operationId": "QuestionnaireSessionController_events",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityEventsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/integrity": {
+      "get": {
+        "operationId": "QuestionnaireSessionController_integrity",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/questionnaires/{id}/attempts/{userId}": {
+      "get": {
+        "operationId": "AttemptController_attempts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/certificate": {
+      "get": {
+        "operationId": "CertificatesController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/certificates/verify": {
+      "post": {
+        "operationId": "CertificatesController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/certificates/{sessionId}": {
+      "get": {
+        "operationId": "CertificatesController_page",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questions/generate": {
+      "post": {
+        "operationId": "AuthoringController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questionnaires/{id}/analytics": {
+      "get": {
+        "operationId": "AnalyticsController_analyticsFor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questionnaires/{id}/report": {
+      "get": {
+        "operationId": "AnalyticsController_report",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/lti/config": {
+      "get": {
+        "operationId": "LtiController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/lti/platforms": {
+      "post": {
+        "operationId": "LtiController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "LtiController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/lti/platforms/{id}": {
+      "get": {
+        "operationId": "LtiController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "LtiController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlatformDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "LtiController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/lti/login": {
+      "get": {
+        "operationId": "LtiController_loginGet",
+        "parameters": [
+          {
+            "name": "iss",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "login_hint",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target_link_uri",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lti_message_hint",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lti_deployment_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "LtiController_loginPost",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/lti/launch": {
+      "post": {
+        "operationId": "LtiController_launch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LaunchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questionnaires/{id}/scorm": {
+      "get": {
+        "operationId": "ScormController_export",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/practice/sync": {
+      "post": {
+        "operationId": "PracticeController_sync",
+        "parameters": [
+          {
+            "name": "x-qml-user-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deck",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/practice/next": {
+      "get": {
+        "operationId": "PracticeController_next",
+        "parameters": [
+          {
+            "name": "x-qml-user-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deck",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/practice/answer": {
+      "post": {
+        "operationId": "PracticeController_answer",
+        "parameters": [
+          {
+            "name": "x-qml-user-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deck",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/practice/stats": {
+      "get": {
+        "operationId": "PracticeController_stats",
+        "parameters": [
+          {
+            "name": "x-qml-user-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deck",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/questionnaires/{id}/moderation": {
+      "get": {
+        "operationId": "ReviewController_policy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "ReviewController_setPolicy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/review/queue": {
+      "get": {
+        "operationId": "ReviewController_queue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/review/disputes": {
+      "get": {
+        "operationId": "ReviewController_disputes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/review/answers/{id}/grades": {
+      "post": {
+        "operationId": "ReviewController_grade",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/review/answers/{id}/resolve": {
+      "post": {
+        "operationId": "ReviewController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/sessions/{id}/peer-reviews": {
+      "post": {
+        "operationId": "ReviewController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/sessions/{id}/peer-reviews/{assignmentId}": {
+      "post": {
+        "operationId": "ReviewController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/media/uploads": {
+      "post": {
+        "operationId": "MediaController_create",
+        "parameters": [
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/media/local/{id}": {
+      "put": {
+        "operationId": "MediaController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "content-type",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/media/{id}/complete": {
+      "post": {
+        "operationId": "MediaController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/media/{id}": {
+      "get": {
+        "operationId": "MediaController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-session-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/users/{userId}": {
+      "delete": {
+        "operationId": "PrivacyController_erase",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/users/{userId}/export": {
+      "get": {
+        "operationId": "PrivacyController_export",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "QML API",
+    "description": "Questionnaires, surveys and exams: authoring, delivery, grading.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      },
+      "sessionToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-session-token"
+      }
+    },
+    "schemas": {
+      "CreateTenantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "/^[a-z0-9][a-z0-9-]{1,62}$/"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "webhookUrl": {
+            "type": "string"
+          },
+          "webhookSecret": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "UpdateTenantDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "webhookUrl": {
+            "type": "string"
+          },
+          "webhookSecret": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 256
+          },
+          "anonymizeAfterDays": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deleteAfterDays": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "CreateKeyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "viewer",
+              "reviewer",
+              "author",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ]
+      },
+      "CreateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "minChar": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxChar": {
+            "type": "number",
+            "minimum": 0
+          },
+          "check": {},
+          "points": {
+            "type": "number",
+            "minimum": 0
+          },
+          "autoHints": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved"
+            ]
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string"
+          },
+          "content": {}
+        },
+        "required": [
+          "type",
+          "content"
+        ]
+      },
+      "StatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in-review",
+              "approved",
+              "retired"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UpdateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "minChar": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxChar": {
+            "type": "number",
+            "minimum": 0
+          },
+          "check": {},
+          "points": {
+            "type": "number",
+            "minimum": 0
+          },
+          "autoHints": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved"
+            ]
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string"
+          },
+          "content": {}
+        }
+      },
+      "CreateQuestionPoolDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pool": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateQuestionPoolDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pool": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionIdsDto": {
+        "type": "object",
+        "properties": {
+          "questionIds": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "questionIds"
+        ]
+      },
+      "QuotaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "/^[A-Za-z_][A-Za-z0-9_]*$/"
+          },
+          "when": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "limit"
+        ]
+      },
+      "ProctoringDto": {
+        "type": "object",
+        "properties": {
+          "recordEvents": {
+            "type": "boolean"
+          },
+          "lockDevice": {
+            "type": "boolean"
+          },
+          "lockIp": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateQuestionnaireDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "enum": [
+              "Questionnaire",
+              "Survey",
+              "RandomQuestions",
+              "PathBased"
+            ],
+            "type": "string"
+          },
+          "maxQuestions": {
+            "type": "number",
+            "minimum": 1
+          },
+          "pool": {
+            "type": "array",
+            "items": {}
+          },
+          "version": {
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "points": {
+            "type": "number",
+            "minimum": 0
+          },
+          "passPercentage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passPoints": {
+            "type": "number",
+            "minimum": 0
+          },
+          "passText": {
+            "type": "string"
+          },
+          "failText": {
+            "type": "string"
+          },
+          "showResult": {
+            "type": "boolean"
+          },
+          "showFeedback": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "showDifficulty": {
+            "type": "boolean"
+          },
+          "showCategory": {
+            "type": "boolean"
+          },
+          "showTags": {
+            "type": "boolean"
+          },
+          "showTimeLimit": {
+            "type": "boolean"
+          },
+          "showTime": {
+            "type": "boolean"
+          },
+          "showPoints": {
+            "type": "boolean"
+          },
+          "showScore": {
+            "type": "boolean"
+          },
+          "showPassPercentage": {
+            "type": "boolean"
+          },
+          "showPassPoints": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "description": "draft: staff only; published: open to respondents; archived: closed.",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "opensAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "closesAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxAttempts": {
+            "type": "number",
+            "minimum": 1
+          },
+          "retakeDelay": {
+            "type": "number",
+            "description": "Seconds between two attempts of the same user.",
+            "minimum": 0
+          },
+          "attemptScoring": {
+            "type": "string",
+            "enum": [
+              "best",
+              "last",
+              "average"
+            ]
+          },
+          "quotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaDto"
+            }
+          },
+          "proctoring": {
+            "$ref": "#/components/schemas/ProctoringDto"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "UpdateQuestionnaireDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Questionnaire",
+              "Survey",
+              "RandomQuestions",
+              "PathBased"
+            ]
+          },
+          "maxQuestions": {
+            "type": "number",
+            "minimum": 1
+          },
+          "pool": {
+            "type": "array",
+            "items": {}
+          },
+          "version": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "points": {
+            "type": "number",
+            "minimum": 0
+          },
+          "passPercentage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passPoints": {
+            "type": "number",
+            "minimum": 0
+          },
+          "passText": {
+            "type": "string"
+          },
+          "failText": {
+            "type": "string"
+          },
+          "showResult": {
+            "type": "boolean"
+          },
+          "showFeedback": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "showDifficulty": {
+            "type": "boolean"
+          },
+          "showCategory": {
+            "type": "boolean"
+          },
+          "showTags": {
+            "type": "boolean"
+          },
+          "showTimeLimit": {
+            "type": "boolean"
+          },
+          "showTime": {
+            "type": "boolean"
+          },
+          "showPoints": {
+            "type": "boolean"
+          },
+          "showScore": {
+            "type": "boolean"
+          },
+          "showPassPercentage": {
+            "type": "boolean"
+          },
+          "showPassPoints": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "description": "draft: staff only; published: open to respondents; archived: closed.",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "opensAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "closesAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxAttempts": {
+            "type": "number",
+            "minimum": 1
+          },
+          "retakeDelay": {
+            "type": "number",
+            "description": "Seconds between two attempts of the same user.",
+            "minimum": 0
+          },
+          "attemptScoring": {
+            "type": "string",
+            "enum": [
+              "best",
+              "last",
+              "average"
+            ]
+          },
+          "quotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaDto"
+            }
+          },
+          "proctoring": {
+            "$ref": "#/components/schemas/ProctoringDto"
+          }
+        }
+      },
+      "SubmitAnswerDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "number"
+          },
+          "questionnaireId": {
+            "type": "number"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userAnswer": {
+            "description": "Any JSON value; its shape depends on the question type (see GET /question-types)."
+          },
+          "usedHints": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timeSpent": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "questionId"
+        ]
+      },
+      "ReviewAnswerDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "description": "Points awarded; or `criteria` for rubric questions.",
+            "minimum": 0
+          },
+          "criteria": {},
+          "feedback": {
+            "type": "string"
+          }
+        }
+      },
+      "StartSessionDto": {
+        "type": "object",
+        "properties": {
+          "questionnaireId": {
+            "type": "number"
+          },
+          "userId": {
+            "type": "string",
+            "description": "Respondent id. When USER_TOKEN_SECRET is set, anonymous callers must send `userToken` instead.",
+            "maxLength": 255
+          },
+          "userToken": {
+            "type": "string",
+            "description": "HS256 JWT signed by your backend with USER_TOKEN_SECRET; its `sub` becomes the userId."
+          },
+          "metadata": {
+            "description": "Free integrator context (LMS course, CRM contact...), returned in results and webhooks."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Respondent language (BCP 47, e.g. \"fr\" or \"pt-BR\") for localized questions.",
+            "pattern": "/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/"
+          },
+          "seed": {
+            "type": "number",
+            "description": "Fix the random draw (previews, re-takes with the same questions).",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "timeFactor": {
+            "type": "number",
+            "description": "Accessibility accommodation: multiplies time limits (staff API key only).",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "questionnaireId"
+        ]
+      },
+      "SessionAnswerDto": {
+        "type": "object",
+        "properties": {
+          "userAnswer": {},
+          "step": {
+            "type": "number",
+            "description": "Step / attempt the client is answering (from the session view): protects against double submits.",
+            "minimum": 0
+          },
+          "attempt": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "SessionDraftDto": {
+        "type": "object",
+        "properties": {
+          "userAnswer": {}
+        }
+      },
+      "AnswerSubmission": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "number"
+          },
+          "userAnswer": {},
+          "usedHints": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timeSpent": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "questionId"
+        ]
+      },
+      "BatchSubmitAnswersDto": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerSubmission"
+            }
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "IntegrityEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "blur",
+              "focus",
+              "visibility-hidden",
+              "visibility-visible",
+              "paste",
+              "copy",
+              "fullscreen-exit",
+              "resize"
+            ]
+          },
+          "at": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "type",
+          "at"
+        ]
+      },
+      "IntegrityEventsDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrityEventDto"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "VerifyDto": {
+        "type": "object",
+        "properties": {
+          "jwt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jwt"
+        ]
+      },
+      "GenerateDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "topic": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Free-Text",
+                "MCQ",
+                "Rating",
+                "Likert",
+                "Yes-No",
+                "Ranking",
+                "Matching",
+                "Fill-in-the-Blank",
+                "Picture-Choice",
+                "Slider",
+                "Dropdown",
+                "Semantic-Differential",
+                "Matrix",
+                "Demographic",
+                "Hotspot",
+                "Drag-and-Drop",
+                "Numeric",
+                "NPS",
+                "Date",
+                "Email",
+                "File-Upload",
+                "Statement",
+                "Math",
+                "Code",
+                "Media-Response"
+              ]
+            }
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "very-easy",
+              "easy",
+              "medium",
+              "hard",
+              "very-hard"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "save": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "PlatformDto": {
+        "type": "object",
+        "properties": {
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "authLoginUrl": {
+            "type": "string"
+          },
+          "authTokenUrl": {
+            "type": "string"
+          },
+          "jwksUrl": {
+            "type": "string"
+          },
+          "deploymentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultQuestionnaireId": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "issuer",
+          "clientId",
+          "authLoginUrl",
+          "authTokenUrl",
+          "jwksUrl",
+          "deploymentIds"
+        ]
+      },
+      "UpdatePlatformDto": {
+        "type": "object",
+        "properties": {
+          "issuer": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "authLoginUrl": {
+            "type": "string"
+          },
+          "authTokenUrl": {
+            "type": "string"
+          },
+          "jwksUrl": {
+            "type": "string"
+          },
+          "deploymentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultQuestionnaireId": {
+            "type": "number",
+            "minimum": 1
+          }
+        }
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "iss": {
+            "type": "string"
+          },
+          "login_hint": {
+            "type": "string"
+          },
+          "target_link_uri": {
+            "type": "string"
+          },
+          "lti_message_hint": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "lti_deployment_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "iss",
+          "login_hint",
+          "target_link_uri"
+        ]
+      },
+      "LaunchDto": {
+        "type": "object",
+        "properties": {
+          "id_token": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_token",
+          "state"
+        ]
+      },
+      "PracticeAnswer": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "userAnswer": {}
+        },
+        "required": [
+          "questionId",
+          "userAnswer"
+        ]
+      },
+      "PeerPolicyDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "reviewsPerRespondent": {
+            "type": "number",
+            "minimum": 1
+          },
+          "minCompletedSessions": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "enabled",
+          "reviewsPerRespondent",
+          "minCompletedSessions"
+        ]
+      },
+      "PolicyDto": {
+        "type": "object",
+        "properties": {
+          "graders": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "disagreement": {
+            "minimum": 0
+          },
+          "blind": {
+            "type": "boolean"
+          },
+          "peer": {
+            "$ref": "#/components/schemas/PeerPolicyDto"
+          }
+        },
+        "required": [
+          "graders",
+          "disagreement",
+          "blind",
+          "peer"
+        ]
+      },
+      "UploadDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "questionId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "size": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "size"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "apiKey": []
+    }
+  ]
+}

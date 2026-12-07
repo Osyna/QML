@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QML Studio</title>
+  <style>
+    :root {
+      --ink: #172e3b;
+      --muted: #4e6470;
+      --paper: #f6f9fa;
+      --surface: #fff;
+      --line: #b7c8ce;
+      --accent: #075e69;
+      --danger: #a4222f;
+      --font: system-ui, sans-serif
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      overflow-x: clip
+    }
+
+    body {
+      font: 16px/1.45 var(--font);
+      color: var(--ink);
+      background: var(--paper)
+    }
+
+    header {
+      background: var(--ink);
+      color: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap
+    }
+
+    header strong {
+      font-size: 1.2rem
+    }
+
+    header button {
+      color: inherit;
+      background: transparent;
+      border-color: transparent
+    }
+
+    main {
+      max-width: 1600px;
+      margin: auto;
+      padding: 24px
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2
+    }
+
+    h1 {
+      font-size: 1.7rem
+    }
+
+    h2 {
+      font-size: 1.3rem
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink)
+    }
+
+    button:hover {
+      border-color: var(--accent)
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent)
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      margin: 12px 0;
+      font-weight: 600
+    }
+
+    input,
+    select,
+    textarea {
+      min-width: 0;
+      width: 100%;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink)
+    }
+
+    input[type=checkbox] {
+      width: auto
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .row label {
+      flex: 1;
+      min-width: 150px
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+      gap: 24px
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+      gap: 24px
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 20px;
+      min-width: 0
+    }
+
+    .list {
+      padding: 0;
+      list-style: none
+    }
+
+    .list button {
+      width: 100%;
+      text-align: left;
+      border-radius: 0
+    }
+
+    .flow {
+      padding-left: 20px;
+      border-left: 1px solid var(--line)
+    }
+
+    .node {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface)
+    }
+
+    .node>.row {
+      margin-bottom: 8px
+    }
+
+    .node h3 {
+      margin: 0;
+      flex: 1;
+      font-size: 1rem
+    }
+
+    .error {
+      color: var(--danger)
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .status {
+      min-height: 1.5em
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400
+    }
+
+    .check input {
+      width: auto
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere
+    }
+
+    qml-player {
+      display: block
+    }
+
+    @media(max-width:850px) {
+
+      .columns,
+      .workspace {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      main {
+        padding: 14px
+      }
+    }
+  </style>
+  <script type="module" src="/player/qml-player.js"></script>
+  <script type="module" src="./studio.js"></script>
+</head>
+
+<body>
+  <div id="app"><noscript>QML Studio requires JavaScript.</noscript></div>
+</body>
+
+</html>

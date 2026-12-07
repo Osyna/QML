@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist-core",
+    "rootDir": "./src/core",
+    "declaration": true,
+    "sourceMap": true,
+    "removeComments": false,
+    "emitDecoratorMetadata": false,
+    "experimentalDecorators": false,
+    "incremental": false
+  },
+  "include": [
+    "src/core/**/*.ts"
+  ],
+  "exclude": [
+    "src/core/**/*.spec.ts"
+  ]
+}

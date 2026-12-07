@@ -1,392 +1,286 @@
-### QML API Examples
-### Use with REST Client VSCode extension or similar
+@base = http://localhost:3000
+@apiKey = change-me
 
-@baseUrl = http://localhost:3000
+### Supported question types and response shapes
+GET {{base}}/question-types
 
-### Create a Free-Text Question with AI Checking
-POST {{baseUrl}}/questions
+### Health
+GET {{base}}/health
+
+### Multiple-select MCQ with partial credit and an automatic hint
+POST {{base}}/questions
 Content-Type: application/json
-
-{
-  "type": "Free-Text",
-  "minChar": 100,
-  "maxChar": 300,
-  "check": {
-    "method": "AI",
-    "checkType": "Meaning",
-    "sensitivity": 0.7
-  },
-  "points": 10,
-  "difficulty": "medium",
-  "category": "Biology",
-  "timeLimit": 220,
-  "version": "1.0",
-  "content": {
-    "text": "Describe the process of photosynthesis.",
-    "multimedia": null,
-    "answers": [
-      {
-        "answerText": "Photosynthesis is the process plants use to convert sunlight into energy using chlorophyll."
-      }
-    ],
-    "hints": [
-      {
-        "hintText": "It's a process from plants",
-        "cost": 0.5
-      },
-      {
-        "hintText": "it's linked to sun",
-        "cost": 1
-      }
-    ],
-    "feedback": {
-      "correct": "Great job!",
-      "incorrect": "Remember that photosynthesis involves sunlight, water, and carbon dioxide."
-    },
-    "tags": ["Photosynthesis", "Biology"]
-  }
-}
-
-### Create an MCQ Question
-POST {{baseUrl}}/questions
-Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
   "type": "MCQ",
-  "check": {
-    "method": "Exact"
-  },
-  "points": 5,
-  "difficulty": "easy",
-  "category": "Biology",
-  "timeLimit": 60,
+  "points": 2,
+  "autoHints": true,
   "content": {
-    "text": "What is the powerhouse of the cell?",
+    "text": "Which are primary colors?",
+    "multiple": true,
     "answers": [
-      {
-        "answerText": "Mitochondria",
-        "isCorrect": true
-      },
-      {
-        "answerText": "Nucleus",
-        "isCorrect": false
-      },
-      {
-        "answerText": "Ribosome",
-        "isCorrect": false
-      }
+      { "id": "r", "answerText": "Red", "isCorrect": true },
+      { "id": "b", "answerText": "Blue", "isCorrect": true },
+      { "id": "g", "answerText": "Green" }
     ],
-    "feedback": {
-      "correct": "Correct! Mitochondria are the powerhouse of the cell.",
-      "incorrect": "Incorrect. The mitochondria is the powerhouse of the cell."
-    },
-    "tags": ["Cell Biology"]
+    "hints": [{ "hintText": "Think of paint", "cost": 0.5 }],
+    "feedback": { "correct": "Yes!", "partial": "Almost", "incorrect": "Red, yellow and blue" }
   }
 }
 
-### Get all questions
-GET {{baseUrl}}/questions
-
-### Get questions by category
-GET {{baseUrl}}/questions?category=Biology
-
-### Get a specific question
-GET {{baseUrl}}/questions/1
-
-### Update a question
-PATCH {{baseUrl}}/questions/1
+### Free text graded by keywords
+POST {{base}}/questions
 Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
-  "points": 12
+  "type": "Free-Text",
+  "points": 3,
+  "minChar": 20,
+  "check": { "method": "Keywords", "keywords": ["sunlight", "chlorophyll", "glucose"] },
+  "content": { "text": "Describe photosynthesis." }
 }
 
-### Delete a question
-DELETE {{baseUrl}}/questions/1
-
-### Create a Question Pool
-POST {{baseUrl}}/question-pools
+### NPS (survey: recorded, never graded)
+POST {{base}}/questions
 Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "type": "NPS", "content": { "text": "How likely are you to recommend us?" } }
+
+### Fill in the blanks
+POST {{base}}/questions
+Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
-  "name": "Biology Questions Pool",
-  "description": "A collection of biology questions for exams",
-  "tags": ["Biology", "Science", "Exam"],
-  "pool": [1, 2],
-  "difficulty": "medium",
-  "category": "Biology"
+  "type": "Fill-in-the-Blank",
+  "content": { "text": "Water is made of ___ and ___.", "blanks": [["hydrogen", "H"], ["oxygen", "O"]] }
 }
 
-### Get all question pools
-GET {{baseUrl}}/question-pools
-
-### Add questions to a pool
-POST {{baseUrl}}/question-pools/1/questions
+### Matching with a distractor
+POST {{base}}/questions
 Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
-  "questionIds": [3, 4, 5]
+  "type": "Matching",
+  "content": {
+    "text": "Match countries and capitals",
+    "pairs": [{ "left": "France", "right": "Paris" }, { "left": "Italy", "right": "Rome" }],
+    "targets": ["Madrid"]
+  }
 }
 
-### Create a simple Questionnaire
-POST {{baseUrl}}/questionnaires
+### Pool of questions
+POST {{base}}/question-pools
 Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "name": "Chemistry", "pool": [4, 5] }
+
+### Dry-run a flow
+POST {{base}}/questionnaires/validate
+Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
-  "name": "Biology Exam",
-  "description": "Final exam for Biology 101",
-  "type": "Questionnaire",
-  "pool": [
-    {
-      "type": "question",
-      "question": 1
-    },
-    {
-      "type": "question",
-      "question": 2
-    }
-  ],
-  "difficulty": "medium",
-  "category": "Biology",
-  "timeLimit": 1800,
-  "points": 100,
-  "passPercentage": 70,
-  "passText": "Congratulations! You passed the exam.",
-  "failText": "You need to study more. Try again!",
-  "showResult": true,
-  "showFeedback": true,
-  "showScore": true
-}
-
-### Create a Path-Based Questionnaire
-POST {{baseUrl}}/questionnaires
-Content-Type: application/json
-
-{
-  "name": "Adaptive Learning Quiz",
-  "description": "A quiz that adapts to your skill level",
+  "name": "Draft",
   "type": "PathBased",
+  "pool": [{ "type": "goto", "gotoLabel": "missing" }]
+}
+
+### Branching questionnaire: NPS paths, random pool draw, retry loop
+POST {{base}}/questionnaires
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "name": "Feedback & quiz",
+  "type": "PathBased",
+  "passPercentage": 60,
+  "passText": "Passed!",
+  "failText": "Try again",
+  "timeLimit": 900,
   "pool": [
     {
       "type": "path",
-      "question": 1,
+      "question": 3,
       "answers": {
-        "Beginner": {
-          "type": "question",
-          "question": 2
-        },
-        "Intermediate": {
-          "type": "question",
-          "question": 3
-        },
-        "Advanced": {
-          "type": "question",
-          "question": 4
-        }
+        ">=9": { "type": "question", "question": 2 },
+        "0..6": [{ "type": "question", "question": 2 }, { "type": "end" }]
       }
-    }
-  ],
-  "showResult": true,
-  "showFeedback": true
-}
-
-### Get all questionnaires
-GET {{baseUrl}}/questionnaires
-
-### Get a specific questionnaire
-GET {{baseUrl}}/questionnaires/1
-
-### Get next question in a path-based questionnaire (first question)
-GET {{baseUrl}}/questionnaires/1/next-question
-
-### Get next question based on previous answer
-GET {{baseUrl}}/questionnaires/1/next-question?currentQuestionId=1&userAnswer=Beginner
-
-### Submit an Answer
-POST {{baseUrl}}/answers
-Content-Type: application/json
-
-{
-  "questionId": 1,
-  "questionnaireId": 1,
-  "userId": "user123",
-  "userAnswer": "Photosynthesis is how plants convert light energy into chemical energy using chlorophyll in their leaves.",
-  "usedHints": [0],
-  "timeSpent": 120
-}
-
-### Get all answers
-GET {{baseUrl}}/answers
-
-### Get answers by user
-GET {{baseUrl}}/answers?userId=user123
-
-### Get answers for a specific question
-GET {{baseUrl}}/answers/question/1
-
-### Get answers for a specific questionnaire
-GET {{baseUrl}}/answers/questionnaire/1
-
-### ============================================
-### SESSION ENDPOINTS (Batch/Complete Workflow)
-### ============================================
-
-### Start a new questionnaire session
-POST {{baseUrl}}/sessions
-Content-Type: application/json
-
-{
-  "questionnaireId": 1,
-  "userId": "user123"
-}
-
-### Get session details
-GET {{baseUrl}}/sessions/1
-
-### Submit all answers for a session (batch submission)
-POST {{baseUrl}}/sessions/1/submit
-Content-Type: application/json
-
-{
-  "answers": [
-    {
-      "questionId": 1,
-      "userAnswer": "Photosynthesis is how plants convert light energy into chemical energy using chlorophyll in their leaves.",
-      "usedHints": [0],
-      "timeSpent": 120
     },
+    { "type": "pool", "pool": 1, "pick": 1 },
     {
-      "questionId": 2,
-      "userAnswer": "Mitochondria",
-      "timeSpent": 45
+      "type": "path",
+      "question": 1,
+      "label": "colors",
+      "answers": { "incorrect": { "type": "goto", "gotoLabel": "colors" } }
     }
   ]
 }
 
-### Get results for a completed session
-GET {{baseUrl}}/sessions/1/results
-
-### Get all sessions for a user
-GET {{baseUrl}}/sessions/user/user123
-
-### Get all sessions for a questionnaire
-GET {{baseUrl}}/sessions/questionnaire/1
-
-### ============================================
-### ADVANCED EXAMPLES
-### ============================================
-
-### Create a question with auto-hints enabled
-POST {{baseUrl}}/questions
+### Start a session (public). Copy the returned token.
+POST {{base}}/sessions
 Content-Type: application/json
 
+{ "questionnaireId": 1, "userId": "student-42", "metadata": { "course": "SCI-101" } }
+
+###
+@session = 1
+@token = paste-token-here
+
+### Current question
+GET {{base}}/sessions/{{session}}
+x-session-token: {{token}}
+
+### Answer the current question (step mode)
+POST {{base}}/sessions/{{session}}/answer
+Content-Type: application/json
+x-session-token: {{token}}
+
+{ "userAnswer": 9, "step": 0, "attempt": 0 }
+
+### Ask for a hint (its cost is deducted)
+POST {{base}}/sessions/{{session}}/hint
+x-session-token: {{token}}
+
+### Or submit everything at once (batch mode)
+POST {{base}}/sessions/{{session}}/submit
+Content-Type: application/json
+x-session-token: {{token}}
+
 {
-  "type": "Free-Text",
-  "minChar": 50,
-  "maxChar": 200,
-  "autoHints": true,
-  "check": {
-    "method": "AI",
-    "checkType": "Meaning",
-    "sensitivity": 0.6
-  },
-  "points": 10,
-  "difficulty": "medium",
-  "category": "Science",
+  "answers": [
+    { "questionId": 3, "userAnswer": 10 },
+    { "questionId": 2, "userAnswer": "Sunlight and chlorophyll make glucose" },
+    { "questionId": 1, "userAnswer": ["r", "b"] }
+  ]
+}
+
+### Results
+GET {{base}}/sessions/{{session}}/results
+x-session-token: {{token}}
+
+### Stand-alone grading (no session)
+POST {{base}}/answers
+Content-Type: application/json
+
+{ "questionId": 5, "userAnswer": { "France": "Paris", "Italy": "Rome" } }
+
+### Manual review queue
+GET {{base}}/answers?outcome=pending
+x-api-key: {{apiKey}}
+
+### Grade a pending answer
+PATCH {{base}}/answers/1/review
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "score": 2.5, "feedback": "Good reasoning" }
+
+### Export a questionnaire as a portable document
+GET {{base}}/questionnaires/1/export
+x-api-key: {{apiKey}}
+
+### Export as GIFT (Moodle); also format=csv or format=qti (zip)
+GET {{base}}/questionnaires/1/export?format=gift
+x-api-key: {{apiKey}}
+
+### Import GIFT text
+POST {{base}}/questionnaires/import?format=gift
+Content-Type: text/plain
+x-api-key: {{apiKey}}
+
+::Capital:: What is the capital of France? {=Paris ~Lyon ~Nice}
+::Pi:: Value of pi? {#3.14:0.01}
+
+### Publish: freeze the content as a new version
+POST {{base}}/questionnaires/1/publish
+x-api-key: {{apiKey}}
+
+### Versions sessions run on
+GET {{base}}/questionnaires/1/versions
+x-api-key: {{apiKey}}
+
+### Exam settings: window, attempts, retake delay
+PATCH {{base}}/questionnaires/1
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "opensAt": "2027-01-10T08:00:00Z", "closesAt": "2027-01-10T12:00:00Z", "maxAttempts": 2, "retakeDelay": 86400, "attemptScoring": "best" }
+
+### Variant question: every respondent gets other numbers
+POST {{base}}/questions
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "type": "Numeric",
   "content": {
-    "text": "Explain the water cycle.",
-    "answers": [
-      {
-        "answerText": "The water cycle is the continuous movement of water on, above, and below Earth's surface through evaporation, condensation, and precipitation."
-      }
-    ],
-    "hints": [
-      {
-        "hintText": "Think about evaporation and precipitation",
-        "cost": 2
-      },
-      {
-        "hintText": "It involves the movement of water between earth and atmosphere",
-        "cost": 1
-      }
-    ],
-    "feedback": {
-      "correct": "Excellent explanation!",
-      "incorrect": "Consider the main processes: evaporation, condensation, and precipitation."
-    },
-    "tags": ["Water Cycle", "Science", "Earth Science"]
+    "text": "What is {{a}} × {{b}}?",
+    "variables": { "a": { "min": 2, "max": 12 }, "b": { "min": 2, "max": 12 } },
+    "answers": [{ "answerText": "{{= a * b}}" }]
   }
 }
 
-### Create a Random Questions questionnaire
-POST {{baseUrl}}/questionnaires
+### Adaptive placement flow with variables
+POST {{base}}/questionnaires
 Content-Type: application/json
+x-api-key: {{apiKey}}
 
 {
-  "name": "Random Science Quiz",
-  "description": "Get 5 random questions from the science pool",
-  "type": "RandomQuestions",
-  "maxQuestions": 5,
-  "pool": [
-    {"type": "question", "question": 1},
-    {"type": "question", "question": 2},
-    {"type": "question", "question": 3},
-    {"type": "question", "question": 4},
-    {"type": "question", "question": 5},
-    {"type": "question", "question": 6},
-    {"type": "question", "question": 7},
-    {"type": "question", "question": 8},
-    {"type": "question", "question": 9},
-    {"type": "question", "question": 10}
-  ],
-  "difficulty": "medium",
-  "category": "Science",
-  "timeLimit": 600,
-  "points": 50,
-  "passPercentage": 70,
-  "passText": "Well done! You passed the quiz!",
-  "failText": "Keep studying! You can try again.",
-  "showResult": true,
-  "showFeedback": true,
-  "showScore": true
-}
-
-### Create a path-based questionnaire with labels and goto
-POST {{baseUrl}}/questionnaires
-Content-Type: application/json
-
-{
-  "name": "Adaptive Learning Path",
-  "description": "Quiz that adapts based on your answers",
+  "name": "Placement",
   "type": "PathBased",
   "pool": [
-    {
-      "type": "path",
-      "question": 1,
-      "label": "difficulty_check",
-      "answers": {
-        "Beginner": {
-          "type": "question",
-          "question": 2,
-          "label": "beginner_section"
-        },
-        "Intermediate": {
-          "type": "question",
-          "question": 5,
-          "label": "intermediate_section"
-        },
-        "Advanced": {
-          "type": "question",
-          "question": 8,
-          "label": "advanced_section"
-        },
-        "Retry": {
-          "type": "goto",
-          "gotoLabel": "difficulty_check"
-        }
-      }
-    }
-  ],
-  "showResult": true,
-  "showFeedback": true
+    { "type": "adaptive", "pool": 1, "pick": 5, "start": "medium" },
+    { "type": "set", "set": { "level": "percentage >= 80 ? 'advanced' : 'basic'" } },
+    { "type": "if", "when": "level == 'advanced'", "then": { "type": "end" } }
+  ]
 }
+
+### Save a draft answer (resume on another device)
+PUT {{base}}/sessions/{{session}}/draft
+Content-Type: application/json
+x-session-token: {{token}}
+
+{ "userAnswer": ["r"] }
+
+### Certificate for a passed session (Open Badges 3.0 VC-JWT)
+GET {{base}}/sessions/{{session}}/certificate
+x-session-token: {{token}}
+
+### Item analysis
+GET {{base}}/questionnaires/1/analytics
+x-api-key: {{apiKey}}
+
+### Survey report per course, as CSV
+GET {{base}}/questionnaires/1/report?format=csv&by=metadata.course
+x-api-key: {{apiKey}}
+
+### Draft questions with AI from source material
+POST {{base}}/questions/generate
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "text": "Photosynthesis converts light energy into chemical energy...", "count": 3, "types": ["MCQ", "Free-Text"] }
+
+### New tenant (operator key) -> returns its first admin key
+POST {{base}}/tenants
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{ "id": "acme", "name": "Acme Corp" }
+
+### Reviewer key for a tenant (use the tenant admin key)
+POST {{base}}/keys
+Content-Type: application/json
+x-api-key: paste-tenant-admin-key
+
+{ "name": "grading team", "role": "reviewer" }
+
+### Failed deliveries (webhooks, xAPI, LTI grades)
+GET {{base}}/outbox?status=dead
+x-api-key: {{apiKey}}

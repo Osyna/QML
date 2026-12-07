@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx eslint "{src,test}/**/*.ts"
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:e2e
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qml
+          POSTGRES_PASSWORD: qml
+          POSTGRES_DB: qml_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qml" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      E2E_DB_TYPE: postgres
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: qml
+      DB_PASSWORD: qml
+      DB_DATABASE: qml_test
+      DB_DROP_SCHEMA: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # One shared database: suites run one after another, each on a fresh schema.
+      - run: npm run test:e2e -- --runInBand

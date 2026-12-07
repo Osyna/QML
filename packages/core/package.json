@@ -1,0 +1,27 @@
+{
+  "name": "@qml/core",
+  "version": "1.0.0",
+  "description": "QML engine: question types, grading, branching flows and sessions. Runs in Node, browsers, React Native and edge runtimes.",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "**/*.js",
+    "**/*.d.ts",
+    "**/*.js.map",
+    "README.md"
+  ],
+  "dependencies": {
+    "fast-xml-parser": "^5.0.0"
+  },
+  "keywords": [
+    "quiz",
+    "survey",
+    "questionnaire",
+    "assessment",
+    "grading",
+    "qti",
+    "gift"
+  ]
+}

@@ -1,0 +1,67 @@
+services:
+  ralph:
+    image: fundocker/ralph:latest
+    user: root
+    environment:
+      RALPH_APP_DIR: /app/.ralph
+      RALPH_RUNSERVER_BACKEND: fs
+      RALPH_RUNSERVER_AUTH_BACKENDS: basic
+    volumes:
+      - ralph-data:/app/.ralph
+    ports:
+      - "127.0.0.1::8100"
+    command: [uvicorn, "ralph.api:app", --host, 0.0.0.0, --port, "8100"]
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1::11434"
+    volumes:
+      - ollama-data:/root/.ollama
+  judge-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: contract-db
+  judge-redis:
+    image: redis:7
+    command: [redis-server, --requirepass, contract-redis]
+  judge:
+    image: judge0/judge0:1.13.1
+    privileged: true
+    volumes:
+      - ./test/contract/judge0.conf:/judge0.conf:ro
+    ports:
+      - "127.0.0.1::2358"
+    depends_on: [judge-db, judge-redis]
+  judge-worker:
+    image: judge0/judge0:1.13.1
+    privileged: true
+    command: ["./scripts/workers"]
+    volumes:
+      - ./test/contract/judge0.conf:/judge0.conf:ro
+    depends_on: [judge-db, judge-redis]
+  moodle-db:
+    image: bitnamilegacy/mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: contract-root
+      MARIADB_DATABASE: bitnami_moodle
+      MARIADB_USER: bn_moodle
+      MARIADB_PASSWORD: contract-db
+  moodle:
+    image: bitnamilegacy/moodle:4.5
+    environment:
+      MOODLE_DATABASE_HOST: moodle-db
+      MOODLE_DATABASE_NAME: bitnami_moodle
+      MOODLE_DATABASE_USER: bn_moodle
+      MOODLE_DATABASE_PASSWORD: contract-db
+      MOODLE_USERNAME: admin
+      MOODLE_PASSWORD: ContractPass123!
+      MOODLE_EMAIL: admin@example.test
+      MOODLE_HOST: "127.0.0.1:18080"
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on: [moodle-db]
+volumes:
+  ralph-data:
+  ollama-data:

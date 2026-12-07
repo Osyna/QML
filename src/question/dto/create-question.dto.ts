@@ -1,23 +1,20 @@
 import {
-  IsEnum,
-  IsOptional,
-  IsNumber,
-  IsString,
-  IsObject,
+  IsArray,
   IsBoolean,
-  ValidateNested,
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
   Min,
-  Max,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { QuestionType } from '../../common/enums/question-type.enum';
-import { CheckMethod, AICheckType } from '../../common/enums/check-type.enum';
-import { Difficulty } from '../../common/enums/difficulty.enum';
-import { QuestionContent, CheckConfig } from '../entities/question.entity';
+import { CheckConfig, Difficulty, QuestionContent } from '../../core';
 
+/** Shape checks only; type-specific rules are enforced by the engine (QmlEngine.validateQuestion). */
 export class CreateQuestionDto {
-  @IsEnum(QuestionType)
-  type: QuestionType;
+  @IsString()
+  type: string;
 
   @IsOptional()
   @IsNumber()
@@ -51,6 +48,15 @@ export class CreateQuestionDto {
   category?: string;
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsIn(['draft', 'approved'])
+  status?: 'draft' | 'approved';
+
+  @IsOptional()
   @IsNumber()
   @Min(0)
   timeLimit?: number;
@@ -60,7 +66,5 @@ export class CreateQuestionDto {
   version?: string;
 
   @IsObject()
-  @ValidateNested()
-  @Type(() => Object)
   content: QuestionContent;
 }

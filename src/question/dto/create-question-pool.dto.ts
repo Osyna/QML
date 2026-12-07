@@ -1,11 +1,5 @@
-import {
-  IsString,
-  IsOptional,
-  IsArray,
-  IsNumber,
-  IsEnum,
-} from 'class-validator';
-import { Difficulty } from '../../common/enums/difficulty.enum';
+import { IsString, IsOptional, IsArray, IsInt, IsEnum } from 'class-validator';
+import { Difficulty } from '../../core';
 
 export class CreateQuestionPoolDto {
   @IsString()
@@ -22,7 +16,7 @@ export class CreateQuestionPoolDto {
 
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
+  @IsInt({ each: true })
   pool?: number[];
 
   @IsOptional()

@@ -1,42 +1,24 @@
 # Build stage
-FROM node:20-alpine AS builder
-
+FROM node:22-alpine AS builder
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
 RUN npm ci
-
-# Copy source code
 COPY . .
-
-# Build the application
 RUN npm run build
 
 # Production stage
-FROM node:20-alpine
-
+FROM node:22-alpine
 WORKDIR /app
-
-# Copy package files
+# bubblewrap + prlimit: only used with CODE_SANDBOX=local (the container must allow user namespaces).
+RUN apk add --no-cache bubblewrap util-linux-misc
 COPY package*.json ./
-
-# Install production dependencies only
-RUN npm ci --only=production
-
-# Copy built application from builder
+RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
-
-# Create database directory (for SQLite)
-RUN mkdir -p /app/database
-
-# Expose port
+COPY --from=builder /app/public ./public
+# SQLite file location (DB_TYPE=sqlite); mount a volume here to keep data.
+RUN mkdir -p /app/database /app/media && chown node:node /app/database /app/media
+USER node
 EXPOSE 3000
-
-# Set environment
 ENV NODE_ENV=production
-
-# Start the application
+# Migrations run on start (DB_MIGRATIONS_RUN=true by default).
 CMD ["node", "dist/main.js"]

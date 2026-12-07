@@ -1,0 +1,13 @@
+{
+  "name": "@qml/player",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "main": "qml-player.js",
+  "types": "index.d.ts",
+  "files": [
+    "qml-player.js",
+    "index.d.ts"
+  ],
+  "sideEffects": true
+}

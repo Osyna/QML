@@ -1,8 +1,15 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
-import { Difficulty } from '../../common/enums/difficulty.enum';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { Difficulty } from '../../core';
+import { TenantScoped } from '../../common/tenant-scoped';
 
 @Entity()
-export class QuestionPool {
+export class QuestionPool extends TenantScoped {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -15,25 +22,22 @@ export class QuestionPool {
   @Column({ type: 'json', nullable: true })
   tags?: string[];
 
+  /** Question ids. */
   @Column({ type: 'json', nullable: true })
   pool: number[];
 
   @Column({ nullable: true })
   version?: string;
 
-  @Column({
-    type: 'varchar',
-    enum: Difficulty,
-    nullable: true,
-  })
+  @Column({ type: 'varchar', nullable: true })
   difficulty?: Difficulty;
 
   @Column({ nullable: true })
   category?: string;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn()
   updatedAt: Date;
 }

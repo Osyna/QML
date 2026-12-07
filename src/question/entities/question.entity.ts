@@ -1,50 +1,28 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
-import { QuestionType } from '../../common/enums/question-type.enum';
-import { CheckMethod, AICheckType } from '../../common/enums/check-type.enum';
-import { Difficulty } from '../../common/enums/difficulty.enum';
-
-export interface Answer {
-  answerText: string;
-  isCorrect?: boolean;
-}
-
-export interface Hint {
-  hintText: string;
-  cost?: number;
-}
-
-export interface Feedback {
-  correct?: string;
-  incorrect?: string;
-}
-
-export interface QuestionContent {
-  text: string;
-  multimedia?: string;
-  answers?: Answer[];
-  hints?: Hint[];
-  feedback?: Feedback;
-  tags?: string[];
-}
-
-export interface CheckConfig {
-  method: CheckMethod;
-  checkType?: AICheckType;
-  sensitivity?: number;
-  prompt?: string;
-  keywords?: string[];
-}
+import {
+  BeforeInsert,
+  BeforeUpdate,
+  Column,
+  Index,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { CheckConfig, Difficulty, QuestionContent, QuestionDefinition } from '../../core';
+import { TenantScoped } from '../../common/tenant-scoped';
+import { contentHash, searchText } from '../../bank/content';
 
 @Entity()
-export class Question {
+@Index(['tenantId', 'category'])
+@Index(['tenantId', 'type'])
+@Index(['tenantId', 'contentHash'])
+@Index(['tenantId', 'status'])
+export class Question extends TenantScoped implements QuestionDefinition {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({
-    type: 'varchar',
-    enum: QuestionType,
-  })
-  type: QuestionType;
+  @Column({ type: 'varchar' })
+  type: string;
 
   @Column({ nullable: true })
   minChar?: number;
@@ -61,15 +39,26 @@ export class Question {
   @Column({ nullable: true, default: false })
   autoHints?: boolean;
 
-  @Column({
-    type: 'varchar',
-    enum: Difficulty,
-    nullable: true,
-  })
+  @Column({ type: 'varchar', nullable: true })
   difficulty?: Difficulty;
 
   @Column({ nullable: true })
   category?: string;
+
+  @Column({ type: 'varchar', default: 'approved' })
+  status: 'draft' | 'in-review' | 'approved' | 'retired';
+
+  @Column({ type: 'json', nullable: true })
+  tags?: string[];
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  contentHash?: string;
+
+  @Column({ type: 'text', default: '' })
+  searchText: string;
+
+  @Column({ type: 'json', nullable: true })
+  irt?: { a?: number; b: number; c?: number };
 
   @Column({ nullable: true })
   timeLimit?: number;
@@ -80,9 +69,16 @@ export class Question {
   @Column({ type: 'json' })
   content: QuestionContent;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn()
   updatedAt: Date;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  indexContent(): void {
+    this.contentHash = contentHash(this);
+    this.searchText = searchText(this);
+  }
 }

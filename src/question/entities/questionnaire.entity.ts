@@ -1,17 +1,18 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
-import { QuestionnaireType, PathNodeType } from '../../common/enums/questionnaire-type.enum';
-import { Difficulty } from '../../common/enums/difficulty.enum';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { Difficulty, PathNode, QuestionnaireType } from '../../core';
+import { TenantScoped } from '../../common/tenant-scoped';
 
-export interface PathNode {
-  type: PathNodeType;
-  question?: number;
-  answers?: { [key: string]: PathNode };
-  label?: string;
-  gotoLabel?: string;
-}
+export type QuestionnaireStatus = 'draft' | 'published' | 'archived';
+export type AttemptScoring = 'best' | 'last' | 'average';
 
 @Entity()
-export class Questionnaire {
+export class Questionnaire extends TenantScoped {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -24,10 +25,7 @@ export class Questionnaire {
   @Column({ type: 'json', nullable: true })
   tags?: string[];
 
-  @Column({
-    type: 'varchar',
-    enum: QuestionnaireType,
-  })
+  @Column({ type: 'varchar' })
   type: QuestionnaireType;
 
   @Column({ nullable: true })
@@ -39,11 +37,7 @@ export class Questionnaire {
   @Column({ nullable: true })
   version?: string;
 
-  @Column({
-    type: 'varchar',
-    enum: Difficulty,
-    nullable: true,
-  })
+  @Column({ type: 'varchar', nullable: true })
   difficulty?: Difficulty;
 
   @Column({ nullable: true })
@@ -103,9 +97,36 @@ export class Questionnaire {
   @Column({ nullable: true, default: false })
   showPassPoints?: boolean;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  /** Only published questionnaires accept new respondents (staff may preview drafts). */
+  @Column({ type: 'varchar', length: 16, default: 'published' })
+  status: QuestionnaireStatus;
+
+  /** Availability window; running sessions end at `closesAt`. */
+  @Column({ type: Date, nullable: true })
+  opensAt?: Date;
+
+  @Column({ type: Date, nullable: true })
+  closesAt?: Date;
+
+  /** Attempts per user (needs a userId), minimum seconds between them, and how they combine. */
+  @Column({ nullable: true })
+  maxAttempts?: number;
+
+  @Column({ nullable: true })
+  retakeDelay?: number;
+
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  attemptScoring?: AttemptScoring;
+
+  @Column({ type: 'json', nullable: true })
+  quotas?: { name: string; when?: string; limit: number }[];
+
+  @Column({ type: 'json', nullable: true })
+  proctoring?: { recordEvents?: boolean; lockDevice?: boolean; lockIp?: boolean };
+
+  @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn()
   updatedAt: Date;
 }

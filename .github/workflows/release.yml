@@ -1,0 +1,40 @@
+name: Release packages
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test -- --runInBand
+      - run: npm run build && npm run build:core && npm run build:sdk
+      - run: cp public/player/qml-player.js packages/player/qml-player.js
+      - name: Extract release notes
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" 'index($0,"## [" v "]") == 1 {found=1; next} found && /^## / {exit} found {print}' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md
+      - name: Check release versions
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          node -e "for (const p of ['dist-core/package.json','sdk/typescript/package.json','packages/player/package.json']) if (require('./'+p).version !== process.argv[1]) throw Error(p+' version mismatch')" "$VERSION"
+      - run: npm publish ./dist-core --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish ./sdk/typescript --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish ./packages/player --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: gh release create "$GITHUB_REF_NAME" --notes-file /tmp/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

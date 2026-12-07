@@ -1,37 +1,58 @@
-import { Controller, Post, Get, Body, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString } from 'class-validator';
+import { ApiTags } from '@nestjs/swagger';
+import { Public, Roles } from '../common/api-key.guard';
+import { ListQuery } from '../common/list-query';
+import { Outcome } from '../core';
 import { AnswerService } from './answer.service';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
-import { AnswerResponseDto } from './dto/answer-response.dto';
+import { ReviewAnswerDto } from './dto/start-session.dto';
 
+const OUTCOMES: Outcome[] = [
+  'correct',
+  'incorrect',
+  'partial',
+  'recorded',
+  'pending',
+  'timeout',
+  'skipped',
+];
+
+class AnswerListQuery extends ListQuery {
+  @IsOptional() @IsString() userId?: string;
+  @IsOptional() @Type(() => Number) @IsInt() questionId?: number;
+  @IsOptional() @Type(() => Number) @IsInt() questionnaireId?: number;
+  @IsOptional() @Type(() => Number) @IsInt() sessionId?: number;
+  /** `outcome=pending` is the manual review queue. */
+  @IsOptional() @IsIn(OUTCOMES) outcome?: Outcome;
+}
+
+@ApiTags('answers')
 @Controller('answers')
 export class AnswerController {
   constructor(private readonly answerService: AnswerService) {}
 
+  @Public()
   @Post()
-  async submitAnswer(@Body() submitAnswerDto: SubmitAnswerDto): Promise<AnswerResponseDto> {
-    return this.answerService.submitAnswer(submitAnswerDto);
+  submitAnswer(@Body() dto: SubmitAnswerDto) {
+    return this.answerService.submitAnswer(dto);
   }
 
+  @Roles('reviewer')
   @Get()
-  async findAll(@Query('userId') userId?: string) {
-    if (userId) {
-      return this.answerService.findByUser(userId);
-    }
-    return this.answerService.findAll();
+  findAll(@Query() { limit, offset, cursor, ...filter }: AnswerListQuery) {
+    return this.answerService.findAll(filter, { limit, offset, cursor });
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.answerService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.answerService.findOne(id);
   }
 
-  @Get('question/:questionId')
-  async findByQuestion(@Param('questionId') questionId: string) {
-    return this.answerService.findByQuestion(+questionId);
-  }
-
-  @Get('questionnaire/:questionnaireId')
-  async findByQuestionnaire(@Param('questionnaireId') questionnaireId: string) {
-    return this.answerService.findByQuestionnaire(+questionnaireId);
+  @Roles('reviewer')
+  @Patch(':id/review')
+  review(@Param('id', ParseIntPipe) id: number, @Body() dto: ReviewAnswerDto) {
+    return this.answerService.review(id, dto);
   }
 }
